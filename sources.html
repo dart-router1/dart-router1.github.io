@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3"><meta name="description" content="Explore DART, a deadline-aware router for ROS 2. Watch real terminal recordings, inspect DDS experiments and run the one-machine demo."><title>Measurement sources · DART</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/paper-page.css"><link rel="stylesheet" href="assets/site.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><nav class="shell" aria-label="Main navigation"><a class="brand" href="index.html#main"><span class="brand-icon" aria-hidden="true"></span>DART</a><div class="mast-links"><a href="index.html#architecture">Architecture</a><a href="index.html#recordings">Recordings</a><a href="index.html#paper-results">Experiments</a><a href="index.html#try">Quick start</a></div><a class="source-nav" href="https://anonymous.4open.science/r/review-project-page-CC6D/rp-router/README.md">Source code <span aria-hidden="true">↗</span></a></nav></header><main class="doc shell" id="main"><a class="back-link" href="index.html">← DART overview</a><p class="kicker">Experiment documentation</p><h1>Measurement sources</h1><h2>Architecture</h2>
+<p>The Writer-to-Reader walkthrough follows the DART manuscript’s architecture and
+failure model. The three scenes depict host-wide earliest-deadline-first
+selection of eligible socket heads, bundling without waiting, native DDS after
+kernel lease expiry, and routed delivery after fresh activation and peer readiness. The failure
+walkthrough follows successive new samples before, during and after a sender outage. Example samples,
+packet positions and animation timings illustrate the mechanism.
+The waiting scene represents a blocked send opportunity. Its example keys
+include arrival time. Logs uses the longest declared deadline on the example
+host. In the bundle scene, both records already wait at the send opportunity.
+The opening pairs host-wide send order with native fallback as described in
+the paper abstract.</p>
+<h2>Figures 3 and 4</h2>
+<p>Source archive <code>fig3_fig4_latest_actual_data.zip</code> is the verified Figure 3/4
+measurement export dated November 28, 2026. Use its <code>README.md</code> and
+<code>manifest.json</code> to locate the run selection, endpoint evidence and raw record
+hashes. The site publishes derived chart data with the archived observations'
+aggregate counts and sampled ages.</p>
+<p>Archive SHA-256 <code>eeaa503cc77d2fa3f3c189925632df47e69823c1d8558f24893a9f604ed9d050</code>.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Visualization</th>
+<th>Archive member</th>
+<th>Chart transformation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S1 scheduled-age scatter</td>
+<td><code>figure4_samples.csv.gz</code> and <code>figure4_summary.csv</code></td>
+<td>Select up to 96 evenly spaced received records in each run and class. Preserve actual corrected age, repeat position and the unreceived count. Compute age-budget compliance from every received record and the full scheduled denominator. The plotted value range is logarithmic and a low-age band includes observations at or below 0.1 ms.</td>
+</tr>
+<tr>
+<td>S2 delivered sample rate</td>
+<td><code>figure3_points.csv</code></td>
+<td>Divide scheduled input rate and unique receptions per second by per-link native Cyclone C₀. Plot medians of the two matched-version repeats.</td>
+</tr>
+<tr>
+<td>S2 received-only p99 age</td>
+<td><code>figure3_points.csv</code>, <code>p99_received_only_ms</code></td>
+<td>Plot the median of the two archived per-run nearest-rank results on a logarithmic axis.</td>
+</tr>
+</tbody></table></div>
+<p>S1 uses the archive's RELIABLE, loaded mixed workload. The archive has no S1
+headroom scatter. Control is scored at 15 ms for application age, with a 5 ms
+DDS setting during acquisition. State and Perception use 50 and 100 ms. Logs
+have no declared deadline. Packet-limited S1 groups use repeats 2–3 and the
+other links use repeats 1–3.</p>
+<p>S2 uses the BEST_EFFORT 64-byte workload. Its offered-load sweep covers
+0.5× through 3.0×C₀. The curves show the selected DDS comparator and
+Zenoh-router in gray. The DART series for the revised engine carries the
+manuscript's measurement-in-progress status. Earlier DART observations in the
+archive belong to a different build.</p>
+<p>The S1 introduction refers to the paper’s comparison of mean received Control
+age with native DDS and peer-to-peer Zenoh. Figure 4 shows the archived
+sample-age scatter and age-budget compliance. Its Zenoh series is Zenoh-router.</p>
+<h2>S3 coordinator failure</h2>
+<p>The State loss question follows the coordinator-failure experiment
+on packet-limited Ethernet with RELIABLE mixed traffic. Native DDS runs under
+the same load without a coordinator fault. The manuscript marks the revised
+DART missing-State counts as pending. The page describes the comparison and
+shows its measurement status.</p>
+<h2>One-machine demo</h2>
+<p>The walkthrough uses the separately packaged DART 0.1.1 demonstration revision for the executable, checksum, installer, ROS workload and output format. The release build runs on Ubuntu 22.04 x86-64. The documented DDS demo uses Ubuntu 24.04, kernel 6.8 or newer, Jazzy and Cyclone DDS.</p>
+<p><a href="demo.html">Open the reproducible demo kit</a></p>
+<p>The native-only reading example uses a two-second Ubuntu 22.04, ROS 2 Humble, Fast DDS loopback run of the demo workload. Its Control row was recomputed from the three receiver CSVs in the recorded native run and checked against the <a href="demo-native-summary.json">original run summary</a>. In this run 3,000 of 3,000 scheduled Control samples arrived within the demo’s 30 ms budget, giving 0.00% native misses. The routed cell is marked unmeasured. The Jazzy / Cyclone DDS row points to the two miss% fields in the user's own output.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Local source</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>measurement.json</code></td>
+<td><code>5b43676d6b67f9207feb8213524b88be95c8f31e4877fb677da39f9fb422bba8</code></td>
+</tr>
+<tr>
+<td><code>control0-rx.csv</code></td>
+<td><code>7088c2dadbb65440181e688c86b66072ce21f7baea3108ff8daa2734bed3553e</code></td>
+</tr>
+<tr>
+<td><code>control1-rx.csv</code></td>
+<td><code>075b9f6849b67b11bcffee9fe80d48136cf79c63241719f23b66a1ada159d0e5</code></td>
+</tr>
+<tr>
+<td><code>control2-rx.csv</code></td>
+<td><code>7a515b6263e7ad6ce23c525a8e4e26c67be8d59c42e3e55e19e90747ba1e2e40</code></td>
+</tr>
+<tr>
+<td><code>summary.json</code></td>
+<td><code>93614b674e3a64c4a2d4c6b9ebedffa6f959f87a7a7cfcb7bd0ff0c26dd726df</code></td>
+</tr>
+</tbody></table></div>
+<h2>Downloadable data</h2>
+<p><a href="dart-baselines.json">Data used for the S1 and S2 plots (JSON)</a> · <a href="https://anonymous.4open.science/r/review-project-page-CC6D/SOURCES.md">Earlier release evidence</a>. The recorded transport cut illustrates the earlier release under a path interruption. Its timing and loss counts do not supply S3 results.</p>
+<span class="sr-only" role="status" id="copy-status"></span></main><footer class="site-foot"><div class="shell"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"></span>DART</a><div><a href="demo.html">Demo guide</a><a href="sources.html">Measurement sources</a><a href="https://anonymous.4open.science/r/review-project-page-CC6D/rp-router/README.md">Implementation ↗</a></div></div></footer></body></html>

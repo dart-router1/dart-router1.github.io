@@ -1,0 +1,26 @@
+{
+  "control": {
+    "planned": 3000,
+    "delivered": 3000,
+    "delivered_pct": 100.0,
+    "deadline_miss_pct": 0.0,
+    "p50_ms": 0.159677,
+    "p99_ms": 0.255098
+  },
+  "perception": {
+    "planned": 80,
+    "delivered": 80,
+    "delivered_pct": 100.0,
+    "deadline_miss_pct": 0.0,
+    "p50_ms": 0.198401,
+    "p99_ms": 0.441855
+  },
+  "logs": {
+    "planned": 16000,
+    "delivered": 16000,
+    "delivered_pct": 100.0,
+    "deadline_miss_pct": null,
+    "p50_ms": 0.121763,
+    "p99_ms": 0.224418
+  }
+}

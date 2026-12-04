@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3"><meta name="description" content="Explore DART, a deadline-aware router for ROS 2. Watch real terminal recordings, inspect DDS experiments and run the one-machine demo."><title>Run the one-machine demo · DART</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/paper-page.css"><link rel="stylesheet" href="assets/site.css"><script defer src="assets/copy.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><nav class="shell" aria-label="Main navigation"><a class="brand" href="index.html#main"><span class="brand-icon" aria-hidden="true"></span>DART</a><div class="mast-links"><a href="index.html#architecture">Architecture</a><a href="index.html#recordings">Recordings</a><a href="index.html#paper-results">Experiments</a><a href="index.html#try">Quick start</a></div><a class="source-nav" href="https://anonymous.4open.science/r/review-project-page-CC6D/rp-router/README.md">Source code <span aria-hidden="true">↗</span></a></nav></header><main class="doc shell" id="main"><a class="back-link" href="index.html">← DART overview</a><p class="kicker">Quick start</p><h1>Run the one-machine demo</h1><p><a download="dart-demo.zip" href="dart-demo.zip">Download the demo kit (ZIP)</a></p>
+<p>The ZIP contains a separate DART 0.1.1 demonstration source tree, the ROS 2 workload and a checksum-verified x86-64 executable with its agent and eBPF program embedded. The paper implementation is available in the <a href="https://anonymous.4open.science/r/review-project-page-CC6D/rp-router/README.md">implementation directory</a>.</p>
+<h2>1. Extract and verify</h2>
+<p>Save the download as <code>dart-demo.zip</code> and run these commands in its directory.</p>
+<div class="doc-command"><button class="copy" type="button">Copy</button><pre><code class="language-sh">echo 'f756cf993bf8e1fa7d5a9cadaa04b569d36b9eac925e715e609cb12581d0a758  dart-demo.zip' | sha256sum -c -
+unzip dart-demo.zip
+cd dart-demo
+(cd dist &amp;&amp; sha256sum -c rp-router-linux-x86_64.sha256)
+</code></pre></div>
+<h2>2. Prepare the demo host</h2>
+<p>Use an x86-64 Ubuntu 24.04 host with kernel 6.8 or newer, ROS 2 Jazzy and its apt repository configured. The run needs root for its isolated network namespaces, veth pair, traffic shaping and eBPF attachment. It uses two isolated hosts on this machine.</p>
+<div class="doc-command"><button class="copy" type="button">Copy</button><pre><code class="language-sh">sudo apt install iproute2 util-linux python3 g++ cmake python3-colcon-common-extensions \
+  ros-jazzy-rclcpp ros-jazzy-std-msgs ros-jazzy-rmw-cyclonedds-cpp
+bash scripts/install.sh --dry-run
+sudo bash scripts/install.sh
+</code></pre></div>
+<p>To build from source, follow the kit’s <code>README.md</code> for its Ubuntu 22.04 build prerequisites, pinned Rust toolchain and offline package cache. Run <code>bash scripts/build_release.sh dist x86_64</code> on the build host. The same tree documents the optional aarch64 cross-build.</p>
+<h2>3. Run the DDS comparison</h2>
+<p>The first command prints the planned steps. For the actual run, choose a short output path that does not already exist.</p>
+<div class="doc-command"><button class="copy" type="button">Copy</button><pre><code class="language-sh">python3 examples/demo/demo.py --dry-run --mode ros --router "$(command -v rp-router)"
+sudo python3 examples/demo/demo.py --mode ros --router "$(command -v rp-router)" \
+  --output "$HOME/rp-demo-results"
+awk 'NR == 3 || $1 == "control"' "$HOME/rp-demo-results/table.txt"
+</code></pre></div>
+<p>The runner compares native and routed delivery under a shaped link, then performs a separate sender-router stop/restart. Read Native and Router <code>miss%</code> from the same run. A missing Control sample or one received after the 30 ms demo budget counts as a miss.</p>
+<p>The native-only example on Ubuntu 22.04 / Humble / Fast DDS delivered 3,000 of 3,000 scheduled Control samples within budget. The router arm for this example is unmeasured. <a href="demo-native-summary.json">Recorded example data</a>.</p>
+<p><a href="index.html#try">Project webpage and 22-frame one-machine recording</a> · <a href="assets/one-machine-transcript.txt">Read the recording transcript</a> · <a href="assets/one-machine-results.csv">Recorded CSV</a></p>
+<span class="sr-only" role="status" id="copy-status"></span></main><footer class="site-foot"><div class="shell"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"></span>DART</a><div><a href="demo.html">Demo guide</a><a href="sources.html">Measurement sources</a><a href="https://anonymous.4open.science/r/review-project-page-CC6D/rp-router/README.md">Implementation ↗</a></div></div></footer></body></html>

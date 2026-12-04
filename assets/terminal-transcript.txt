@@ -1,0 +1,264 @@
+RP Router: recorded terminal session
+Identifiers masked before rendering. Idle time condensed in the video.
+The release layout was assembled locally from the supplied rel011k binaries and repository install scripts.
+The start-isolated.sh wrapper runs rp-router up --config in a private mount namespace; PATH, socket and local IPv4 were pinned.
+The fault helper drops router UDP transport only, using the harness mechanism. Native DDS remains reachable.
+
+[host-a / install]
+$ cd /dev/shm/router-page/release && sha256sum --check rp-router-linux-x86_64.sha256 && sudo -n env PATH=/usr/bin:/bin bash ./scripts/install.sh --prefix /dev/shm/router-page/install ./rp-router-linux-x86_64
+rp-router-linux-x86_64: OK
+Installed /dev/shm/router-page/install/bin/rp-router
+Check, then start routing on each host: sudo rp-router doctor --iface IF --peer PEER_IPV4, then sudo rp-router up --iface IF --peer PEER_IPV4 (IF is the DDS interface, PEER_IPV4 the other host's address on it).
+
+[exit 0]
+
+[host-b / install]
+$ cd /dev/shm/router-page/release && sha256sum --check rp-router-linux-x86_64.sha256 && sudo -n env PATH=/usr/bin:/bin bash ./scripts/install.sh --prefix /dev/shm/router-page/install ./rp-router-linux-x86_64
+rp-router-linux-x86_64: OK
+Installed /dev/shm/router-page/install/bin/rp-router
+Check, then start routing on each host: sudo rp-router doctor --iface IF --peer PEER_IPV4, then sudo rp-router up --iface IF --peer PEER_IPV4 (IF is the DDS interface, PEER_IPV4 the other host's address on it).
+
+[exit 0]
+
+[host-a / doctor]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router doctor --iface wifi0 --peer 10.0.0.x
+ok      -        platform               build x86_64 on x86_64, kernel 7.0.0-28-generic
+ok      -        kernel_version
+ok      -        kernel_btf
+ok      -        tun_device
+ok      -        capture_memory
+ok      -        ipv4_network
+ok      -        interface              wifi0, Wi-Fi, MTU 1500
+ok      -        udp_port.local_bind
+ok      -        udp_path.local_echo
+ok      -        udp_route.10.0.0.x
+failed  warning  udp_peer.10.0.0.x   Peer 10.0.0.x is reachable but no router listens on UDP 7440; start the router on the peer (sudo rp-router up); run doctor --peer again before up to check the firewall.
+ok      -        rp_filter.all
+ok      -        rp_filter.wifi0
+ok      -        program.ip
+ok      -        program.tc
+ok      -        program.ethtool
+ok      -        tcx_or_tc              TCX
+ok      -        data_path_priority
+ok      -        daemon                 routing is off
+18 ok, 1 failed (0 blocking), 0 not checked: ready for up.
+
+[exit 0]
+
+[host-b / doctor]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router doctor --iface wifi0 --peer 10.0.0.x
+ok      -        platform               build x86_64 on x86_64, kernel 7.0.0-31-generic
+ok      -        kernel_version
+ok      -        kernel_btf
+ok      -        tun_device
+ok      -        capture_memory
+ok      -        ipv4_network
+ok      -        interface              wifi0, Wi-Fi, MTU 1500
+ok      -        udp_port.local_bind
+ok      -        udp_path.local_echo
+ok      -        udp_route.10.0.0.x
+failed  warning  udp_peer.10.0.0.x   Peer 10.0.0.x is reachable but no router listens on UDP 7440; start the router on the peer (sudo rp-router up); run doctor --peer again before up to check the firewall.
+ok      -        rp_filter.all
+ok      -        rp_filter.wifi0
+ok      -        program.ip
+ok      -        program.tc
+ok      -        program.ethtool
+ok      -        tcx_or_tc              TCX
+ok      -        data_path_priority
+ok      -        daemon                 routing is off
+18 ok, 1 failed (0 blocking), 0 not checked: ready for up.
+
+[exit 0]
+
+[host-b / workload-start]
+$ python3 /dev/shm/router-page/release/workload.py start b 10.0.0.x
+Started 3 DDS processes.
+
+[exit 0]
+
+[host-a / workload-start]
+$ python3 /dev/shm/router-page/release/workload.py start a 10.0.0.x
+Started 3 DDS processes.
+
+[exit 0]
+
+[host-a / start-router]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x bash /dev/shm/router-page/release/start-isolated.sh
+Waiting for routing to be ready. No faults reported.
+PEER         ROUTE             PATH  R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     waiting for peer  -     -     -             -         -
+
+[exit 0]
+
+[host-b / start-router]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x bash /dev/shm/router-page/release/start-isolated.sh
+Waiting for routing to be ready. No faults reported.
+PEER         ROUTE             PATH  R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     waiting for peer  -     -     -             -         -
+
+[exit 0]
+
+[host-a / status-routing]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Routing for 1 peer (10.0.0.x). Packets saved 17% over the last 9.8 s. No faults reported.
+PEER         ROUTE    PATH    R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     routing  active  31.3  0.0           0         0
+
+[exit 0]
+
+[host-b / status-routing]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Routing for 1 peer (10.0.0.x). Packets saved 67% over the last 10.3 s. No faults reported.
+PEER         ROUTE    PATH    R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     routing  active  31.3  0.0           0         0
+
+[exit 0]
+
+[host-a / doctor-running]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router doctor --iface wifi0 --peer 10.0.0.x
+ok       -  platform               build x86_64 on x86_64, kernel 7.0.0-28-generic
+ok       -  kernel_version
+ok       -  kernel_btf
+ok       -  tun_device
+ok       -  capture_memory
+ok       -  ipv4_network
+ok       -  interface              wifi0, Wi-Fi, MTU 1500
+ok       -  udp_port.local_bind    in use by this router
+ok       -  udp_route.10.0.0.x
+skipped  -  udp_peer.10.0.0.x   not checked (the running router uses control port 7441); read the peer state with rp-router status, or run doctor before up.
+ok       -  rp_filter.all
+ok       -  rp_filter.wifi0
+ok       -  program.ip
+ok       -  program.tc
+ok       -  program.ethtool
+ok       -  tcx_or_tc              TCX
+ok       -  data_path_priority
+ok       -  public_socket
+ok       -  daemon
+18 ok, 0 failed (0 blocking), 1 not checked: ready for up.
+
+[exit 0]
+
+[host-a / path-cut]
+$ sudo -n python3 /dev/shm/router-page/fault.py cut wifi0
+{"action": "cut", "before_mono_ns": 3318301324116577, "after_mono_ns": 3318301328437306, "exit_code": 0, "stdout": "", "stderr": ""}
+
+[exit 0]
+
+[host-b / path-cut]
+$ sudo -n python3 /dev/shm/router-page/fault.py cut wifi0
+{"action": "cut", "before_mono_ns": 3318483361190811, "after_mono_ns": 3318483364631548, "exit_code": 0, "stdout": "", "stderr": ""}
+
+[exit 0]
+
+[host-a / status-native]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Waiting for routing to be ready. Packets saved 15% over the last 37.3 s. No faults reported.
+PEER         ROUTE                 PATH    R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     native (path_failed)  native  44.7  0.0           0         0
+
+[exit 0]
+
+[host-b / status-native]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Waiting for routing to be ready. Packets saved 60% over the last 37.3 s. No faults reported.
+PEER         ROUTE                 PATH     R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     native (path_failed)  probing  44.7  0.0           0         0
+
+[exit 0]
+
+[host-a / path-restore]
+$ sudo -n python3 /dev/shm/router-page/fault.py restore wifi0
+{"action": "restore", "before_mono_ns": 3318314227541176, "after_mono_ns": 3318314237855059, "exit_code": 0, "stdout": "", "stderr": ""}
+
+[exit 0]
+
+[host-b / path-restore]
+$ sudo -n python3 /dev/shm/router-page/fault.py restore wifi0
+{"action": "restore", "before_mono_ns": 3318495609167686, "after_mono_ns": 3318495620868116, "exit_code": 0, "stdout": "", "stderr": ""}
+
+[exit 0]
+
+[host-a / status-recovered]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Routing for 1 peer (10.0.0.x). Packets saved 15% over the last 55.6 s. No faults reported.
+PEER         ROUTE    PATH    R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     routing  active  44.7  0.0           0         0
+
+[exit 0]
+
+[host-b / status-recovered]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Routing for 1 peer (10.0.0.x). Packets saved 57% over the last 55.5 s. No faults reported.
+PEER         ROUTE    PATH    R_ms  QUEUE_AGE_ms  REPLACED  OVERTAKES
+10.0.0.x     routing  active  44.7  0.0           0         0
+
+[exit 0]
+
+[host-a / workload-stop]
+$ python3 /dev/shm/router-page/release/workload.py stop
+Stopped staged workload processes.
+
+[exit 0]
+
+[host-b / workload-stop]
+$ python3 /dev/shm/router-page/release/workload.py stop
+Stopped staged workload processes.
+
+[exit 0]
+
+[host-b / received-samples]
+$ wc -l /dev/shm/router-page/rx/*.csv
+  14565 /dev/shm/router-page/rx/control_1.csv
+  14564 /dev/shm/router-page/rx/control_2.csv
+  18205 /dev/shm/router-page/rx/logs_1.csv
+  18205 /dev/shm/router-page/rx/logs_2.csv
+  18205 /dev/shm/router-page/rx/logs_3.csv
+  18205 /dev/shm/router-page/rx/logs_4.csv
+   3642 /dev/shm/router-page/rx/state_1.csv
+   3642 /dev/shm/router-page/rx/state_2.csv
+ 109233 total
+
+[exit 0]
+
+[host-a / stop-router]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router down
+Routing is off.
+
+[exit 0]
+
+[host-b / stop-router]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router down
+Routing is off.
+
+[exit 0]
+
+[host-a / status-off]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Routing is off.
+
+[exit 0]
+
+[host-b / status-off]
+$ env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x rp-router status
+Routing is off.
+
+[exit 0]
+
+[host-a / uninstall]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x bash /dev/shm/router-page/release/scripts/uninstall.sh --prefix /dev/shm/router-page/install
+Routing is already off.
+No router leftovers.
+Removed /dev/shm/router-page/install/bin/rp-router
+RP Router removed; DDS traffic is native.
+
+[exit 0]
+
+[host-b / uninstall]
+$ sudo -n env PATH=/dev/shm/router-page/install/bin:/usr/sbin:/usr/bin:/sbin:/bin RP_ROUTER_SOCKET=/dev/shm/router-page/control.sock RP_ROUTER_LOCAL_IPV4=10.0.0.x bash /dev/shm/router-page/release/scripts/uninstall.sh --prefix /dev/shm/router-page/install
+Routing is already off.
+No router leftovers.
+Removed /dev/shm/router-page/install/bin/rp-router
+RP Router removed; DDS traffic is native.
+
+[exit 0]

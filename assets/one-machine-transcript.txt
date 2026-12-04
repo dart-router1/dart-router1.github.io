@@ -1,0 +1,39 @@
+Script started on 2026-12-02 02:30:11+09:00 [COMMAND="sudo -n python3 examples/demo/demo.py --router $ROUTER_BIN --bpf-object $BPF_OBJECT --output $OUTPUT" <not executed on terminal>]
+RP Router one-machine demo: real ROS 2 DDS
+TBF 20mbit, burst 8192 B, queue 1048576 B; police off pps
+Building: bash -c 'source "$1"; shift; exec "$@"' _ /opt/ros/jazzy/setup.bash colcon --log-base $OUTPUT/build/log build --base-paths $REPO/examples/demo/ros2_ws/src --build-base $OUTPUT/build/build --install-base $OUTPUT/build/install --cmake-args -DCMAKE_BUILD_TYPE=Release
+[native] workload started
+[native] workload finished
+[native] teardown: owned namespaces and processes removed
+[router] peers active
+[router] workload started
+[router] sender router: 45455 records in 27487 envelopes (status recent window)
+[router] workload finished
+[router] teardown: owned namespaces and processes removed
+DDS comparison
+Latency = receive - planned publication, including publisher delay; missing counts as a deadline miss.
+Class      | Native: delivered% miss% p50ms p99ms | Router: delivered% miss% p50ms p99ms
+-----------+-------------------------------------+-------------------------------------
+control    |   100.00    99.68   120.41   145.11 |   100.00     0.00     2.81     4.96
+perception |   100.00    98.17   136.82   146.35 |    99.67     0.33    40.42    46.39
+logs       |    28.56      n/a  5213.82 10709.55 |    16.77      n/a   107.88   142.00
+
+[failure] unshaped veth: isolate process death from link saturation
+[failure] router-reported restart budget: 39s; publication window: 69s
+[failure] peers active
+[failure] workload started
+[failure] sender router killed
+[failure] sender router restart beginning
+[failure] sender router restarted
+[failure] sender router: 289768 records in 114902 envelopes (status recent window)
+[failure] workload finished
+[failure] teardown: owned namespaces and processes removed
+Failure demo: unique receipts planned AND received while sender router was dead / planned after restart
+  control: 14634 / 64356
+  perception: 390 / 1715
+  logs: 78064 / 343144
+
+Teardown snapshots: $OUTPUT/before.json and after.json
+BPF inspection: unavailable; no working bpftool found
+
+Script done on 2026-12-02 02:32:47+09:00 [COMMAND_EXIT_CODE="0"]

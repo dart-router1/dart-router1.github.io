@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3"><meta name="description" content="Explore DART, a deadline-aware router for ROS 2. Watch real terminal recordings, inspect DDS experiments and run the one-machine demo."><title>DART — Deadline-aware routing for ROS 2</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/paper-page.css"><link rel="stylesheet" href="assets/site.css"><script defer src="assets/dart-figure-data.js"></script><script defer src="assets/figures.js"></script><script defer src="assets/paper-page.js"></script><script defer src="assets/recordings.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><nav class="shell" aria-label="Main navigation"><a class="brand" href="#main"><span class="brand-icon" aria-hidden="true"></span>DART</a><div class="mast-links"><a href="#architecture">Architecture</a><a href="#recordings">Recordings</a><a href="#paper-results">Experiments</a><a href="#try">Quick start</a></div><div aria-label="Paper implementation downloads" role="group"><a class="source-nav" href="dart-paper-source.zip" download>Source ZIP <span aria-hidden="true">↓</span></a> <a class="source-nav" href="rp-router-linux-x86_64" download>Linux x86-64 <span aria-hidden="true">↓</span></a></div></nav></header><main id="main"><section class="cover"><div class="cover-grid shell"><div class="cover-copy"><p class="kicker"><span class="signal"></span> ROS 2 NETWORKING</p><h1>Deadline-aware<br>routing for <em>ROS&nbsp;2.</em></h1><p class="lead">Control can arrive last and still go first. DART schedules traffic across processes using the deadlines DDS writers already declare. If the router stalls, new traffic returns to native DDS.</p><div class="cover-actions"><a class="primary-cta" href="#try">Run the one-machine demo <span aria-hidden="true">→</span></a><a class="text-cta" href="#packet-tour" data-watch-order>Explore the packet path <span aria-hidden="true">↓</span></a></div></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f7f3"><meta name="description" content="DART is a deadline-aware, resilient, and transparent router for ROS 2. Watch real terminal recordings, inspect DDS experiments and run the one-machine demo."><title>DART — Deadline-aware routing for ROS 2</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/paper-page.css"><link rel="stylesheet" href="assets/site.css"><script defer src="assets/dart-figure-data.js"></script><script defer src="assets/figures.js?v=a0a18cb5b7be"></script><script defer src="assets/paper-page.js?v=3163db3c6734"></script><script defer src="assets/recordings.js?v=cfed80842cb0"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><nav class="shell" aria-label="Main navigation"><a class="brand" href="#main"><span class="brand-icon" aria-hidden="true"></span>DART</a><div class="mast-links"><a href="#architecture">Architecture</a><a href="#recordings">Recordings</a><a href="#paper-results">Experiments</a><a href="#try">Quick start</a></div><div aria-label="Paper implementation downloads" role="group"><a class="source-nav" href="dart-paper-source.zip" download>Source ZIP <span aria-hidden="true">↓</span></a> <a class="source-nav" href="rp-router-linux-x86_64" download>Linux x86-64 <span aria-hidden="true">↓</span></a></div></nav></header><main id="main"><section class="cover"><div class="cover-grid shell"><div class="cover-copy"><p class="kicker"><span class="signal"></span> ROS 2 NETWORKING</p><h1>Deadline-aware<br>routing for <em>ROS&nbsp;2.</em></h1><p class="lead">DART is a deadline-aware, resilient, and transparent router for ROS 2. It uses the deadlines DDS writers declare to send urgent traffic first across processes. If its agent stalls, new traffic returns to native DDS.</p><div class="cover-actions"><a class="primary-cta" href="#try">Run the one-machine demo <span aria-hidden="true">→</span></a><a class="text-cta" href="#packet-tour" data-watch-order>Explore the packet path <span aria-hidden="true">↓</span></a></div></div>
 <div class="studio" id="recordings"><div class="studio-top"><span><i></i> Terminal recordings</span><span>Two-host Wi-Fi testbed</span></div>
 <video id="film" controls playsinline preload="metadata" poster="assets/product-poster.jpg" src="assets/tour-terminal.mp4" aria-label="Installation and routing recording"></video>
 <div class="studio-caption"><div><p class="kicker">EARLIER RELEASE</p><h2 id="film-title">Installation and routing</h2></div><span id="film-duration">60 s</span></div>
 <p id="film-desc">Follow installation, routing, fallback, recovery and uninstall on two hosts.</p>
-<div class="film-options"><fieldset><legend>Recording</legend><button type="button" data-film="tour" aria-pressed="true">Routing</button><button type="button" data-film="failover" aria-pressed="false">Interruption</button></fieldset><fieldset><legend>View</legend><button type="button" data-view="terminal" aria-pressed="true">Terminal</button><button type="button" data-view="full" aria-pressed="false">Full frame</button></fieldset></div><a class="studio-script" href="assets/terminal-transcript.txt">Read the recording transcript ↗</a>
-<noscript><p><a href="assets/tour.mp4">Full routing recording</a> · <a href="assets/failover-terminal.mp4">Interruption recording</a> · <a href="assets/failover.mp4">Full interruption recording</a></p></noscript></div></div></section><section class="architecture band" id="architecture"><div class="shell architecture-grid"><div class="arch-copy"><p class="kicker">Architecture</p><h2>Follow a datagram.</h2><p>When separate ROS 2 processes share a link, urgent Control can queue behind bulk Logs. DART sees the ready traffic from all of them.</p><p>Step through the three scenarios to see how DART orders packets, bundles queued data and hands traffic back to native DDS.</p><a class="text-cta" href="#path">See the full data path <span aria-hidden="true">↓</span></a></div><figure aria-labelledby="tour-title" class="packet-tour" data-path="waiting" data-stage="0" id="packet-tour">
+<div class="film-options"><fieldset><legend>Recording</legend><button type="button" data-film="tour" aria-pressed="true">Routing</button><button type="button" data-film="failover" aria-pressed="false">Transport cut</button></fieldset><fieldset><legend>View</legend><button type="button" data-view="terminal" aria-pressed="true">Terminal</button><button type="button" data-view="full" aria-pressed="false">Full frame</button></fieldset></div><a class="studio-script" href="assets/terminal-transcript.txt">Read the recording transcript ↗</a>
+<noscript><p><a href="assets/tour.mp4">Full routing recording</a> · <a href="assets/failover-terminal.mp4">Interruption recording</a> · <a href="assets/failover.mp4">Full interruption recording</a></p></noscript></div></div></section><section class="architecture band" id="architecture"><div class="shell architecture-grid"><div class="arch-copy"><p class="kicker">Architecture</p><h2>Follow a datagram.</h2><p>When separate ROS 2 processes share a link, no single component sees all their outgoing traffic. The paper calls this <em>host blindness</em>. Urgent Control can queue behind bulk Logs. DART compares the heads of their socket queues.</p><p>Step through the three scenarios to see how DART orders packets, bundles queued data and hands traffic back to native DDS.</p><a class="text-cta" href="#path">See the full data path <span aria-hidden="true">↓</span></a></div><figure aria-labelledby="tour-title" class="packet-tour" data-path="waiting" data-stage="0" id="packet-tour">
 <div class="figure-head">
 <h2 id="tour-title">From Writer to Reader</h2>
 <button aria-pressed="false" class="play-tour" disabled="" type="button">Play Order</button>
@@ -29,15 +29,15 @@
 <li data-sample="C"><strong>Control</strong><span>8 ms</span></li>
 </ol>
 <svg aria-hidden="true" class="order-links" preserveAspectRatio="none" viewBox="0 0 120 150">
-<path d="M0 25 C55 25 65 75 120 75" data-sample="L"></path>
-<path d="M0 75 C55 75 65 125 120 125" data-sample="S"></path>
+<path d="M0 25 C55 25 65 125 120 125" data-sample="L"></path>
+<path d="M0 75 C55 75 65 75 120 75" data-sample="S"></path>
 <path d="M0 125 C55 125 65 25 120 25" data-sample="C"></path>
 <path class="order-trace" d="M0 125 C55 125 65 25 120 25" pathLength="1"></path>
 </svg>
-<ol aria-label="Send order by absolute deadline" class="order-ranks">
+<ol aria-label="Send order by ordering key" class="order-ranks">
 <li data-sample="C"><b>1</b><div><strong>Control</strong><span>due 23 ms</span></div></li>
-<li data-sample="L"><b>2</b><div><strong>Logs</strong><span>due 50 ms</span></div></li>
-<li data-sample="S"><b>3</b><div><strong>State</strong><span>due 54 ms</span></div></li>
+<li data-sample="S"><b>2</b><div><strong>State</strong><span>due 54 ms</span></div></li>
+<li data-sample="L"><b>3</b><div><strong>Logs</strong><span>undeclared (∞)</span></div></li>
 </ol>
 </div>
 <div class="scene-sender">Sender host</div>
@@ -50,7 +50,7 @@
 <div class="scene-node dart-tx">
 <strong>Sender DART</strong><span data-tx-role="">Send blocked</span>
 <ol aria-label="Head of each source socket queue" class="scene-queues" data-queues="">
-<li data-sample="L"><span>Logs socket</span><span><i>L</i><span class="queue-deadline"> due 50 ms</span></span></li>
+<li data-sample="L"><span>Logs socket</span><span><i>L</i><span class="queue-deadline"> undeclared (∞)</span></span></li>
 </ol>
 </div>
 <div class="scene-lane dart-lane"><span data-wire-role="">Send blocked</span></div>
@@ -67,7 +67,7 @@
 <figcaption aria-live="polite">
 <span class="route-label" data-route-label="">Waiting for a send opportunity</span>
 <strong data-step-title="">Logs arrives first and waits.</strong>
-<span data-step-detail="">These are example times. Logs has no declared deadline, so DART uses the host’s longest declared deadline of 50 ms.</span>
+<span data-step-detail="">The Logs socket has no writer with a declared DEADLINE. Its ordering key is ∞, so it follows every queued socket head with a finite key.</span>
 </figcaption>
 </figure></div></section><div class="shell body-sections"><section aria-labelledby="path-title" class="section" id="path">
 <div class="section-header">
@@ -77,7 +77,7 @@
 <li><span>Sender · DDS</span><strong>Publish</strong><p>The application uses its usual UDP path.</p></li>
 <li><span>Sender · Linux</span><strong>Intercept</strong><p>An eBPF hook takes eligible traffic while capture is open.</p></li>
 <li><span>Sender · Router</span><strong>Schedule and bundle</strong><p>Compare eligible socket heads. Pack ready records for the same peer and class.</p></li>
-<li><span>Receiver · Router</span><strong>Restore</strong><p>Validate the envelope and restore complete original addresses, ports and bytes.</p></li>
+<li><span>Receiver · Router</span><strong>Restore</strong><p>Validate the UDP bundle and restore complete original addresses, ports and bytes.</p></li>
 <li><span>Receiver · DDS</span><strong>Receive</strong><p>The original datagram returns to the DDS reader through the native stack.</p></li>
 </ol>
 <div class="failure-grid">
@@ -96,21 +96,21 @@
 <li>New traffic uses native DDS</li>
 <li>Fresh activation restores routing</li>
 </ol>
-</section><div class="results-intro" id="experiments"><p class="kicker">Experiments</p><h2>What the measurements show.</h2><p>Explore the recorded baselines across three experiments. The revised DART engine’s measurements are in progress.</p></div><section aria-labelledby="results-title" class="section results" id="paper-results">
+</section><div class="results-intro" id="experiments"><p class="kicker">Experiments</p><h2>What the measurements show.</h2><p>Paper results are shown for deadline awareness (RQ1) and capacity and failure resilience (RQ2). The interactive charts let you explore the November 28 baseline recordings.</p></div><section aria-labelledby="results-title" class="section results" id="paper-results">
 <div class="section-header">
 <div>
 <h2 id="results-title">Control freshness on loaded Wi-Fi</h2>
-<p>Paper Figure 4 · S1 · ROS 2 Jazzy · RELIABLE mixed workload</p>
+<p>Figure 3 · S1 · RQ1 · ROS 2 Jazzy · RELIABLE mixed workload</p>
 </div>
 <a href="sources.html">Measurement sources</a>
 </div>
-<p class="study-purpose">Does DART lower the mean age of Control samples at the reader? The paper compares DART with native DDS and peer-to-peer Zenoh. The scatter below shows the native DDS and Zenoh-router baselines.</p>
+<p class="study-purpose">On loaded Wi-Fi, mean received Control age was <strong>142.49 ms with Cyclone DDS</strong> and <strong>9.76 ms with DART-Cyclone</strong>. The manuscript marks the DART-Cyclone value as provisional. The paper workload declares a 15 ms Control DEADLINE.</p>
+<p class="archive-note"><strong>Archived baselines for Figure 3.</strong> These runs used a 5 ms Control DDS DEADLINE. The plot scores arrivals against a 15 ms application-age budget and includes native DDS and Zenoh-router.</p>
 <figure aria-labelledby="age-question" class="result-panel" id="age-figure">
 <p class="experiment-question" id="age-question">On loaded Wi-Fi, what share of scheduled Control samples arrived within 15 ms of planned publication?</p>
 <div class="figure-body" hidden="">
 <h3 aria-live="polite" data-figure-title=""></h3>
 <p class="condition" data-figure-condition=""></p>
-<p class="measurement-status">DART measurements in progress</p>
 <p class="budget-key" data-age-budget="" hidden=""></p>
 <div class="figure-plot"></div>
 <output class="figure-inspect"></output>
@@ -156,24 +156,24 @@
 </label>
 </form>
 </details>
-<noscript><div class="static-plot"><svg aria-label="S1 baseline compliance" role="img" viewBox="0 0 450 145"><title>S1 baseline compliance</title><text x="8" y="17">Scheduled Control samples within 15 ms · loaded Wi-Fi</text><text x="8" y="49">Cyclone</text><rect fill="#ececf0" height="13" width="260" x="105" y="36"></rect><rect fill="#4e79a7" height="13" width="0.092" x="105" y="36"></rect><text x="375" y="49">0.036%</text><text x="8" y="83">Fast</text><rect fill="#ececf0" height="13" width="260" x="105" y="70"></rect><rect fill="#4e79a7" height="13" width="0.566" x="105" y="70"></rect><text x="375" y="83">0.218%</text><text x="8" y="117">Zenoh-router</text><rect fill="#ececf0" height="13" width="260" x="105" y="104"></rect><rect fill="#4e79a7" height="13" width="5.940" x="105" y="104"></rect><text x="375" y="117">2.284%</text></svg><p>Median across repeats. The scheduled denominator includes missing samples.</p></div><p>DART measurements in progress. <a href="sources.html">Read the Figure 4 data sources.</a></p></noscript>
+<noscript><div class="static-plot"><svg aria-label="S1 baseline compliance" role="img" viewBox="0 0 450 145"><title>S1 baseline compliance</title><text x="8" y="17">Scheduled Control samples within 15 ms · loaded Wi-Fi</text><text x="8" y="49">Cyclone</text><rect fill="#ececf0" height="13" width="260" x="105" y="36"></rect><rect fill="#4e79a7" height="13" width="0.092" x="105" y="36"></rect><text x="375" y="49">0.036%</text><text x="8" y="83">Fast</text><rect fill="#ececf0" height="13" width="260" x="105" y="70"></rect><rect fill="#4e79a7" height="13" width="0.566" x="105" y="70"></rect><text x="375" y="83">0.218%</text><text x="8" y="117">Zenoh-router</text><rect fill="#ececf0" height="13" width="260" x="105" y="104"></rect><rect fill="#4e79a7" height="13" width="5.940" x="105" y="104"></rect><text x="375" y="117">2.284%</text></svg><p>Median across repeats. The scheduled denominator includes missing samples.</p></div><p><a href="sources.html">Read the Figure 3 baseline data notes.</a></p></noscript>
 <details class="method">
 <summary>How to read the sample-age plot</summary>
 <p>Dots represent received samples. Each repeat occupies its own position within a comparison group. The unreceived band shows the median percentage of scheduled samples without a receive record. The low-age band keeps values at or below 0.1 ms, including negative values from clock correction.</p>
-<p>Age runs from planned publication to receipt. The percentage within budget uses all scheduled samples, including those that never reached the reader.</p>
+<p>Age runs from planned publication to receipt. The within-budget percentage uses all scheduled samples as its denominator. The paper’s miss share counts late and still-missing samples in that same denominator. Mean received age uses only received samples.</p>
 </details>
 </figure>
 <div class="section-header study-header">
-<div><h2 id="s2-title">Throughput and freshness on capped links</h2><p>Paper Figure 3 · S2 · ROS 2 Jazzy · BEST_EFFORT · 64-byte samples</p></div>
+<div><h2 id="s2-title">Throughput and freshness on capped links</h2><p>Figure 4 · S2 · RQ2 · ROS 2 Jazzy · BEST_EFFORT · 64-byte samples</p></div>
 </div>
-<p class="study-purpose">With a packet cap, can bundling deliver more samples per second? With a byte cap, the paper tests how fresh received samples stay under overload by measuring their 99th-percentile age.</p>
+<p class="study-purpose">At an offered load of 3×C₀ on packet-limited Ethernet, DART-Cyclone and Zenoh-router each delivered <strong>3.00×C₀</strong>, compared with <strong>1.00×C₀</strong> for native Cyclone DDS. On the byte-limited link, Figure 4 also reports the p99 age of received samples.</p>
+<p class="archive-note"><strong>Archived baselines for Figure 4.</strong> Choose a native DDS implementation to compare its curve with Zenoh-router.</p>
 <figure aria-labelledby="capacity-question" class="result-panel" id="capacity-figure">
 <p class="experiment-question" id="capacity-question">How does the delivered sample rate change as offered load rises on packet-limited Ethernet?</p>
 <div class="figure-body" hidden="">
 <h3 aria-live="polite" data-figure-title=""></h3>
 <p class="condition" data-figure-condition=""></p>
 <p class="condition">1×C₀ is the calibrated native Cyclone DDS rate on the selected link.</p>
-<p class="measurement-status">DART measurements in progress</p>
 <div class="curve-legend">
 <span class="curve-solid" data-curve-baseline="">Cyclone DDS</span>
 <span class="curve-dashed">Zenoh-router</span>
@@ -204,18 +204,18 @@
 </label>
 </form>
 </details>
-<noscript><div class="static-plot"><svg aria-label="S2 baseline throughput" role="img" viewBox="0 0 450 185"><title>S2 baseline throughput</title><text x="4" y="16">Delivered sample rate (×C₀) · packet-limited Ethernet</text><path d="M64 136.0H390" stroke="#dadbe0"></path><text x="20" y="140.0">0</text><path d="M64 88.5H390" stroke="#dadbe0"></path><text x="20" y="92.5">1.5</text><path d="M64 41.0H390" stroke="#dadbe0"></path><text x="20" y="45.0">3</text><polyline fill="none" points="64.00,120.17 129.20,104.36 194.40,104.36 259.60,104.90 324.80,104.36 390.00,104.36" stroke="#38465e" stroke-dasharray="none" stroke-width="2.5"></polyline><polyline fill="none" points="64.00,120.17 129.20,104.33 194.40,88.50 259.60,72.67 324.80,56.83 390.00,41.00" stroke="#9f2336" stroke-dasharray="5 3" stroke-width="2.5"></polyline><text x="59.0" y="154">0.5</text><text x="124.19999999999999" y="154">1</text><text x="189.4" y="154">1.5</text><text x="254.60000000000002" y="154">2</text><text x="319.8" y="154">2.5</text><text x="385.0" y="154">3</text><text x="100" y="177">Offered load (×C₀)</text></svg><p>Solid blue: Cyclone DDS. Dashed red: Zenoh-router. C₀ is native Cyclone capacity.</p></div><p>DART measurements in progress. <a href="sources.html">Read the Figure 3 data sources.</a></p></noscript>
+<noscript><div class="static-plot"><svg aria-label="S2 baseline throughput" role="img" viewBox="0 0 450 185"><title>S2 baseline throughput</title><text x="4" y="16">Delivered sample rate (×C₀) · packet-limited Ethernet</text><path d="M64 136.0H390" stroke="#dadbe0"></path><text x="20" y="140.0">0</text><path d="M64 88.5H390" stroke="#dadbe0"></path><text x="20" y="92.5">1.5</text><path d="M64 41.0H390" stroke="#dadbe0"></path><text x="20" y="45.0">3</text><polyline fill="none" points="64.00,120.17 129.20,104.36 194.40,104.36 259.60,104.90 324.80,104.36 390.00,104.36" stroke="#38465e" stroke-dasharray="none" stroke-width="2.5"></polyline><polyline fill="none" points="64.00,120.17 129.20,104.33 194.40,88.50 259.60,72.67 324.80,56.83 390.00,41.00" stroke="#9f2336" stroke-dasharray="5 3" stroke-width="2.5"></polyline><text x="59.0" y="154">0.5</text><text x="124.19999999999999" y="154">1</text><text x="189.4" y="154">1.5</text><text x="254.60000000000002" y="154">2</text><text x="319.8" y="154">2.5</text><text x="385.0" y="154">3</text><text x="100" y="177">Offered load (×C₀)</text></svg><p>The solid line shows Cyclone DDS and the dashed line shows Zenoh-router. C₀ is native Cyclone capacity.</p></div><p><a href="sources.html">Read the Figure 4 baseline data notes.</a></p></noscript>
 <details class="method">
 <summary>How to read the capacity sweep</summary>
-<p>Each point is the median of the two matched-version repeats in the Figure 3 archive. The offered-rate axis uses the scheduled input divided by C₀. p99 uses received samples and a logarithmic age axis.</p>
+<p>Each point is the median of the two matched-version repeats in the November 28 capacity sweep. The offered-rate axis uses the scheduled input divided by C₀. p99 uses received samples and a logarithmic age axis.</p>
 </details>
 </figure>
 <div class="section-header study-header" id="failure-study">
-<div><h2>How many State samples go missing when the coordinator stops?</h2><p>S3 · Packet-limited Ethernet · RELIABLE mixed workload</p></div>
+<div><h2>State samples lost during a 10 s router outage</h2><p>S3 · RQ2 · Packet-limited Ethernet · RELIABLE mixed workload</p></div>
 </div>
-<p class="study-purpose">The experiment stops the coordinator under load and counts scheduled State samples missing at the reader. It compares DART’s fallback with relay-based delivery and with native DDS running under the same load.</p>
-<p class="measurement-status">DART measurements in progress</p>
-<p class="archive-note"><a data-open-failover href="#recordings">Watch the earlier transport-cut recording</a>. This recording exercises transport loss. S3 measures missing State samples when the coordinator process stops.</p></section></div><section class="quick band" id="try"><div class="shell"><div class="quick-grid"><div><p class="kicker">Quick start</p><h2>Run DART on one machine.</h2><p>One Linux machine hosts an isolated sender and receiver. Compare native and routed DDS delivery, then stop and restart the sender’s router.</p><div class="cover-actions"><a class="primary-cta" href="demo.html">Open the demo guide <span aria-hidden="true">→</span></a><a class="text-cta" href="dart-demo.zip" download>Download kit (.zip)</a></div></div><dl class="host"><div><dt>Operating system</dt><dd>Ubuntu 24.04 · x86-64</dd></div><div><dt>Kernel</dt><dd>Linux 6.8 or newer</dd></div><div><dt>Middleware</dt><dd>ROS 2 Jazzy · Cyclone DDS</dd></div><div><dt>Privileges</dt><dd>sudo for namespaces and eBPF</dd></div></dl></div><details class="recorded-replay"><summary>Watch the one-machine terminal recording · 26 s</summary><p>Earlier recorded run with a shaped link, followed by an unshaped router restart. Its timing and output are preserved.</p><input id="play-recording" type="checkbox"/><label for="play-recording">Play recording (uncheck to pause)</label><svg class="one-machine-terminal" height="660" viewBox="0 0 1100 660" width="1100" xmlns="http://www.w3.org/2000/svg">
+<p class="study-purpose">Table 5 reports <strong>0</strong> missing State samples for DART-Cyclone and <strong>57</strong> for DART-Fast on the Jazzy laptops. Under the same load, Zenoh-router lost <strong>6,636</strong> and DDS Router lost <strong>7,072</strong>.</p>
+<p>The experiment stops the local DART agent or the relay’s forwarding process for 10 s. Native DDS runs under the same load. <em>State lost</em> counts scheduled State samples still missing when readers stop. Table 7’s <em>added loss</em> counts extra missing Control, State and Perception samples relative to a fault-free run.</p>
+<p class="archive-note"><a data-open-failover href="#recordings">Watch the earlier transport-cut recording</a>. Both agents keep running during this path interruption. Figure 5 shows this case alongside local agent failure.</p></section></div><section class="quick band" id="try"><div class="shell"><div class="quick-grid"><div><p class="kicker">Quick start</p><h2>Run DART on one machine.</h2><p>One Linux machine hosts an isolated sender and receiver. Compare native and routed DDS delivery, then stop and restart the sender’s router.</p><div class="cover-actions"><a class="primary-cta" href="demo.html">Open the demo guide <span aria-hidden="true">→</span></a><a class="text-cta" href="dart-demo.zip" download>Download kit (.zip)</a></div></div><dl class="host"><div><dt>Operating system</dt><dd>Ubuntu 24.04 · x86-64</dd></div><div><dt>Kernel</dt><dd>Linux 6.8 or newer</dd></div><div><dt>Middleware</dt><dd>ROS 2 Jazzy · Cyclone DDS</dd></div><div><dt>Privileges</dt><dd>sudo for namespaces and eBPF</dd></div></dl></div><details class="recorded-replay"><summary>Watch the one-machine terminal recording · 26 s</summary><p>Earlier recorded run with a shaped link, followed by an unshaped router restart. The terminal uses the DART command name <code>rp-router</code>.</p><input id="play-recording" type="checkbox"/><label for="play-recording">Play recording (uncheck to pause)</label><svg class="one-machine-terminal" height="660" viewBox="0 0 1100 660" width="1100" xmlns="http://www.w3.org/2000/svg">
 <title>RP Router: one-machine DDS comparison and router failure demo</title>
 <desc>Recorded terminal output. Private paths are masked and idle time is condensed. The page links the masked transcript and measured results.</desc>
 <rect fill="#101827" height="660" rx="12" width="1100"></rect>

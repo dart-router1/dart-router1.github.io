@@ -19,7 +19,7 @@
   );
   const field = name => tour.querySelector('[data-' + name + ']');
   const packets = {
-    L: {writer: 'Logs Writer', socket: 'Logs socket', due: 50},
+    L: {writer: 'Logs Writer', socket: 'Logs socket', due: Infinity},
     S: {writer: 'State Writer', socket: 'State socket', due: 54},
     C: {writer: 'Control Writer', socket: 'Control socket', due: 23},
     C1: {writer: 'Control Writer A', socket: 'Control socket A', due: 15},
@@ -64,7 +64,7 @@
       frames: [
         {
           title: 'Logs arrives first and waits.',
-          detail: 'These are example times. Logs has no declared deadline, so DART uses the host’s longest declared deadline of 50 ms.',
+          detail: 'The Logs socket has no writer with a declared DEADLINE. Its ordering key is ∞, so it follows every queued socket head with a finite key.',
           path: 'waiting', published: ['L'], queue: ['L'], arrivals: ['L'],
           tx: 'Send blocked', rx: 'Waiting',
         },
@@ -76,15 +76,15 @@
         },
         {
           title: 'Control arrives last and is due first.',
-          detail: 'DART compares the first datagram in each ready socket. Control is due at 23 ms, before Logs at 50 ms and State at 54 ms.',
+          detail: 'DART compares the first datagram in each ready socket. Control has the earliest key (8 + 15 = 23 ms), followed by State (4 + 50 = 54 ms). Logs has no declared DEADLINE.',
           path: 'routed', published: arrivalOrder, queue: deadlineOrder, ranked: true,
           tx: 'Ready to send', rx: 'Waiting',
         },
         {
-          title: 'DART sends Control, then Logs, then State.',
+          title: 'DART sends Control, then State, then Logs.',
           detail: 'Control entered the queue last and goes out first in this example. Receiver DART restores each datagram and passes the original to the DDS Reader.',
           path: 'routed', published: arrivalOrder, receipts: deadlineOrder, departures: deadlineOrder,
-          ranked: true, tx: 'Send by deadline', wire: 'Original datagrams', rx: 'Restore originals',
+          ranked: true, tx: 'Send by deadline', wire: 'DART path', rx: 'Restore originals',
         },
       ],
     },
@@ -93,20 +93,20 @@
       frames: [
         {
           title: 'Two Writers have datagrams waiting.',
-          detail: 'C1 and C2 come from different Writers. They can share an envelope because they are queued for the same peer and deadline class.',
+          detail: 'C1 and C2 come from different Writers. They can share a UDP bundle because they are queued for the same peer and deadline class.',
           path: 'waiting', published: bundle, queue: bundle, arrivals: bundle,
         },
         {
-          title: 'One envelope crosses the link.',
-          detail: 'Both records fit in one envelope. The sender uses one transmission for the two datagrams, leaving the next send opportunity free.',
+          title: 'One UDP bundle crosses the link.',
+          detail: 'Both records fit in one UDP bundle. The sender uses one transmission for the two datagrams, leaving the next send opportunity free.',
           path: 'routed', published: bundle, queue: [], envelope: true,
-          tx: 'Bundle ready records', wire: 'One envelope', rx: 'Envelope received',
+          tx: 'Bundle ready records', wire: 'One UDP bundle', rx: 'Bundle received',
         },
         {
           title: 'The Reader gets the two originals.',
-          detail: 'Receiver DART validates the envelope, then restores C1 and C2 as separate datagrams for the DDS Reader.',
+          detail: 'Receiver DART validates the bundle, then restores C1 and C2 as separate datagrams for the DDS Reader.',
           path: 'routed', published: bundle, unpack: true, receipts: bundle,
-          tx: 'Envelope sent', wire: 'One envelope', rx: 'Validate and unpack',
+          tx: 'Bundle sent', wire: 'One UDP bundle', rx: 'Validate and unpack',
         },
       ],
     },
@@ -159,13 +159,15 @@
     list.replaceChildren(...items.map(label => {
       const row = document.createElement('li');
       row.dataset.sample = label;
-      row.setAttribute('aria-label', packets[label].socket + ', due ' + packets[label].due + ' ms');
+      const {socket, due: key} = packets[label];
+      const keyLabel = Number.isFinite(key) ? 'due ' + key + ' ms' : 'undeclared (∞)';
+      row.setAttribute('aria-label', socket + ', ' + keyLabel);
       const identity = document.createElement('span');
-      identity.textContent = packets[label].socket;
+      identity.textContent = socket;
       const due = document.createElement('span');
       const deadline = document.createElement('span');
       deadline.className = 'queue-deadline';
-      deadline.textContent = ' due ' + packets[label].due + ' ms';
+      deadline.textContent = ' ' + keyLabel;
       due.append(chip(label), deadline);
       row.append(identity, due);
       return row;

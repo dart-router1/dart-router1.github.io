@@ -143,10 +143,10 @@
     const runs = load === 'high' ? data.age[link]?.[traffic] : null;
     const budgetKey = fig.querySelector('[data-age-budget]');
     budgetKey.hidden = deadline === null || !runs;
-    const acquisition = traffic === 'control' ? ' · DDS DEADLINE set to 5 ms during capture' : '';
+    const acquisition = traffic === 'control' ? ' · archived Control DDS DEADLINE: 5 ms' : '';
     budgetKey.textContent = budgetKey.hidden ? '' : deadline + ' ms ' + titleCase(traffic) + ' application-age budget' + acquisition;
     if (!runs) {
-      fig.querySelector('[data-figure-title]').textContent = 'Figure 4 covers the loaded workload';
+      fig.querySelector('[data-figure-title]').textContent = 'The archived scatter covers the loaded workload';
       svg.replaceChildren();
       inspect.textContent = 'The archive has no age scatter for the headroom workload.';
       return;
@@ -195,7 +195,7 @@
     labels.forEach((label, i) =>
       comparatorLabel(svg, x(i), bottom + 17, label, 'tick', slot < 84));
     inspect.textContent = 'Hover or tap a dot, or browse samples below.';
-    svg.setAttribute('aria-label', 'Logarithmic sample-age scatter by comparator. DART measurements pending.');
+    svg.setAttribute('aria-label', 'Archived baseline sample ages by comparator, on a logarithmic scale.');
   }
 
   function capacity(fig, svg, width, filters, inspect) {
@@ -244,8 +244,8 @@
       }
     }
     inspect.textContent = 'Hover, tap or focus a point to inspect its measured value.';
-    svg.setAttribute('aria-label', 'Capacity sweep. Solid line ' + name(middleware) +
-      ', dashed line Zenoh-router. DART measurements pending.');
+    svg.setAttribute('aria-label', 'Archived baseline capacity sweep. Solid line ' + name(middleware) +
+      ', dashed line Zenoh-router.');
   }
 
   function connect(id, draw) {

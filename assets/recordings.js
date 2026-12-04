@@ -3,7 +3,7 @@
   const studio = document.getElementById('recordings');
   const recordings = {
     tour: {title: 'Installation and routing', duration: '60 s', description: 'Follow installation, routing, fallback, recovery and uninstall on two hosts.', terminal: 'product-poster', full: 'tour-poster'},
-    failover: {title: 'Transport interruption and recovery', duration: '27 s', description: 'The router transport is cut and restored while native DDS connectivity remains available.', terminal: 'failure-product-poster', full: 'failover-poster'}
+    failover: {title: 'Transport cut and recovery', duration: '27 s', description: 'The path between the two running DART agents is cut and restored while native DDS connectivity remains available.', terminal: 'failure-product-poster', full: 'failover-poster'}
   };
   let film = 'tour';
   let view = 'terminal';

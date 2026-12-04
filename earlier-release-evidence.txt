@@ -1,0 +1,288 @@
+Archived project-page evidence
+
+These notes describe the earlier release and its recorded experiments. See the current project page for the measurement status of the revised engine. Paths in the notes refer to the original evidence collection.
+
+# RP Router page sources
+
+The page uses the supplied source checkout at commit `withheld-for-review`, and the new current-build native/router measurements, with separate archived failure evidence. Source files were read directly. The checkout is read-only. Hashes below identify exact inputs without exposing machine or network identifiers.
+
+## Claim and number map
+
+| Page content | Source and interpretation |
+| --- | --- |
+| ROS 2; IPv4; transparent Linux DDS UDP routing; unchanged application/datagram contract | `README.md`, `docs/USER_GUIDE.md`, `docs/RULES.md` rules Take and Bundle; `docs/ARCHITECTURE.md` |
+| Four feature diagrams | Order, Bundle, Local failure, Path failure and Discovery in `docs/RULES.md`. Packet counts/positions in diagrams are conceptual layout, not empirical measurements. No numeric performance claim is derived from animation timing. |
+| Host-wide deadline selection; per-source FIFO; shortest declared source-socket DEADLINE | `docs/RULES.md` Order and invariants; `docs/ARCHITECTURE.md` HostSelector ownership |
+| No fill-wait timer; same peer/class; path MTU | `docs/RULES.md` Bundle. The older draft's timed batching-gate model was not reused. |
+| Failure formulas E = L + J and D = R + C_local + C_peer; limitations | `docs/RULES.md` Local failure, Path failure and limitations; `docs/USER_GUIDE.md` Known limits |
+| Linux 6.8+, Ubuntu 24.04, Ubuntu 22.04/HWE, x86_64/aarch64, UDP 7440/7441, wire v11 | `docs/USER_GUIDE.md` Requirements; `scripts/build_release.sh`; rel011k `manifest.json` |
+| Version 0.1.x / 0.1.1; Apache-2.0 userspace | `Cargo.toml` workspace.package; executable `--version` and build manifest. No claim about a public release location. |
+| CAP_SYS_NICE, TCX/BTF, root and normal-priority behavior | `docs/USER_GUIDE.md` Requirements, doctor explanation and final data_path_priority paragraphs; `docs/ARCHITECTURE.md` Local service implementation |
+| Install, checksum, prefix, uninstall, build commands | `README.md`, `docs/USER_GUIDE.md`, `scripts/install.sh`, `scripts/uninstall.sh`, `scripts/build_release.sh`. Build output contains binaries/checksums/scripts; no tarball name or public URL is specified. `tar -xzf "$RELEASE_ARCHIVE"` is a conditional extraction template, not a verified published artifact. |
+| CLI options, status fields, config data_port 7440, stop output | Executed rel011k `--help`, `up --help`, `--version`; `docs/USER_GUIDE.md`; `schema/router-tool-config-v1.schema.json`. `Routing is off.` was captured from local rel011k `rp-router status` (exit 0), with routing stopped. `evidence/local-cli.json` retains the capture; The earlier local `doctor` exited 2 for ambiguous interfaces. The new testbed recording pins interface and local IPv4, and exits 0 with zero blocking failures. |
+| `rp router status` alternate invocation | `README.md`, CLI help and `crates/router-cli/src/invocation.rs`; depends on an installed dispatcher. The standalone command was exercised on the testbed. No dispatcher was installed; the alternate invocation was not executed. |
+| ROS example commands | Installed Jazzy `share/demo_nodes_cpp/package.xml` and `lib/demo_nodes_cpp/listener` / `talker` were read/located locally. Usage requires the demo package. No fresh execution or output is claimed for these commands. |
+| Fast DDS/Cyclone DDS, Humble/Jazzy observations | `final2.jsonl` rmw/pair fields. Earlier S7c `paper_values.csv` and `measurement_meta.json` confirm cross-implementation transparency checks; no S7c numbers are used on the page. |
+| Deadlines 30/50/100 ms and undeclared logs | `classes.*.deadline_ms`, and raw `plan.json` in the latest cell. |
+| Delivery and miss denominator | Harness `ph_analyze.py`: scheduled IDs in the gate/window form the denominator; absent receive IDs receive infinite age and count as misses. This is not the DDS deadline QoS callback counter. |
+| Envelope size scope | Chart reports records per envelope, including part envelopes. The sources used do not provide a validated byte-size distribution; no MTU numeric value is invented. |
+| Discovery expected benefit | `docs/RULES.md` Discovery. Existing `figs/data/*PLACEHOLDER.csv` and expected datasets were inspected and deliberately not treated as measurements. No reduction number is displayed. |
+| Fault range 49.1–1,986.7 ms; six Wi-Fi cut observations; 750,048 publications per row; missing and outside-fault closure counts | `final2.jsonl`, all pair=J, point=cut rows with published>0. `detect_ms`, `missing`, `published`, `bypass_outside_fault` are preserved. Empty rows are excluded; null values are not converted to zero. |
+| Featured 97.8 ms and about 10 s cut | `r1-J-wifi-cyclone-reliable-cut/pub/.../fault.json` first fault and restore monotonic timestamps; `samples.jsonl` peer failover.last_close.at_ns. Exact difference = 97.758955 ms, rounded to 97.8; cut duration = 10.006727433 s. |
+| Fault-state chart and status replay numbers | The same cell's publisher `samples.jsonl`, relative to fault.json cut time. CSV includes every sample in [-3,15] seconds. Step plot uses recorded states, with no smoothing. Replay uses three selected original samples at before/during/recovered states; fields are projected without invented output. Identifier fields omitted. `replay.json` is the exact shown text. |
+| Failure type | The archived `fault.py` blocks router transport ports only; it does not disconnect the physical link or block native DDS. The chart is path-failure evidence, not a new local-process-crash measurement. |
+| CLI tour / no GUI capture | Workspace crate list and file search contain no GUI implementation. A schema comment mentioning GUI consumers is not a GUI. README.ko.md is absent from the specified checkout. |
+
+## Input identities
+
+Raw cell paths are relative to the supplied `fin2` archive. Source document paths are relative to the inspected checkout. The two JSONL files are the supplied summary files. The local working evidence directory also retains an exact-path manifest for the owner.
+
+| Input | SHA-256 |
+| --- | --- |
+| `final2.jsonl` | `778d0bb78d8d745033685450d83c50ee255a241ba2979b999eabde6928c7448a` |
+| `check_k.jsonl` | `d5e4a6357305978f5669f6f595496e7b99cf4bf5db80a99875850ad8e44691cb` |
+| `r1-J-wifi-cyclone-reliable-cut/pub/fault.json` | `6bf32e973a09cdfb1dc6c45bc5c4c3cd05d7b722a9daa8006bcb2466edb939d8` |
+| `r1-J-wifi-cyclone-reliable-cut/pub/fault.py` | `da8f4acd408636e8b5177db944fb073571746ab761f460b0cdaa64a403a19046` |
+| `r1-J-wifi-cyclone-reliable-cut/pub/samples.jsonl` | `ffe07f277851bab9ba783bf66a2bdf47958420b2998283303277b43d5efbb775` |
+| `README.md` | `ab85c3ee2099f31a3cc0d5990dbab52ab3ba425e92c0dc444add1285638a9eb4` |
+| `docs/USER_GUIDE.md` | `5b4152f3c5331fd2538c9d7c16b707e8ec9779a2d566d42c163e82c22ed2af36` |
+| `docs/RULES.md` | `26d73e2f370c0aab5db8845344b4503d9051559789a786ebdfa2f15b586ca657` |
+| `docs/ARCHITECTURE.md` | `1d0f1a523dc26ba3aab784647da5590051109cdb0c32b292b983ca076ae1c0a2` |
+| `scripts/install.sh` | `4c0acfd2c14422f37c082dccd2a04f0117842391c07a99e1a175e3e9f17b38f2` |
+| `scripts/uninstall.sh` | `6250db4f82d0993867dd83baf7bb305f86eba6872243e5b381386f8d4fd94f71` |
+| `scripts/build_release.sh` | `0b1cb2ff1dc63f3b0cfe5e4b67483a9a6fcd8eb710e5c25421092d81e2d23c84` |
+| `Cargo.toml` | `319f123e7045dca49f4754bbe5fc9283de569c39bdc3dedf6aba440f30b713a6` |
+| `schema/router-tool-config-v1.schema.json` | `4ea576336472d7610e364a19e49769446e01932dafd16cb844890679a07558cd` |
+| `crates/router-cli/src/invocation.rs` | `3eadadb616c2c868e3ab4a13ff2c36c769d76bf50180379a7a3fe75f035f635a` |
+| `harness/ph_analyze.py` | `9bcb9240c4758bb3e4de3f8237b44b4bb5672c3c3e0e524a9249402f41e5c674` |
+| `rel011k/manifest.json` | `7f84fdb1f6743ec2d8d364fcfba23a9301d5c44a84e77e5e6cffb213d6f4cba1` |
+| `jazzy/share/demo_nodes_cpp/package.xml` | `0ab1feab5e3c18ab72c52d78b994f4576618f9ed9daa405a69e216f8592ee807` |
+
+## Published data and derivation
+
+- `assets/dart.csv`: current native/router comparison class counts and ratios (compatibility download).
+- `assets/bundling.csv`: current router-arm interval numerator, denominator, part-envelope count and ratio by condition.
+- `assets/faults.csv`: every nonempty Jazzy Wi-Fi cut cell with its observed failure behavior.
+- `assets/fault-timeline.csv`: sampled path state and counters around the featured fault.
+- `assets/measurements.json`: combined sanitized data for the page.
+- `assets/replay.json`: shown recorded fields, scene captions and sample-relative time.
+
+Data preparation and chart rendering are reproducible from `tools/prepare_data.py` and `tools/plot_data.py` in the working folder. `tools/make_diagrams.py` reuses the draft Scene timeline renderer with new rule-correct scenes. `tools/build_page.py` builds the page. Browser verification is in `tools/verify_page.py`.
+
+The layout follows the provided reference page's spacing, rounded panels, typography hierarchy, buttons and sticky navigation. The palette follows the supplied warm-paper reference: #F6F4EF, #EFECE4, #17181C, #C8501E and #F3E2D8. The primary action color is slightly darkened for white-text contrast. No external font, script or image is required.
+
+## Fresh terminal capture and failure run
+
+This page revision adds a real session captured on 2026-12-02 (local testbed date). `evidence/j-live/` below refers to the working folder, not a public download directory. Raw identifiers stay there; public transcripts are masked before rendering.
+
+| New content / every shown number | Exact read source and derivation |
+| --- | --- |
+| Tour 60 s, failover film 27 s, chapter timestamps 00:00/00:07/00:23/00:37/00:52 | `assets/media-manifest.json`, generated by `tools/render_terminal.py`; these are edited media durations, not execution durations. Chapter offsets are cumulative durations 7/10/6/6/8/8/7/8 s. Video size 1440 x 900 at 12 fps is an encoding choice. |
+| Recorded install, doctor, up, status, stop and uninstall; all numeric stdout fields, kernel version, MTU, ports, counters, summaries, exit codes | `evidence/j-live/recording.json` and the sanitized exact command/output projection `assets/terminal-capture.json`. Install/uninstall are the repository scripts, run with an isolated prefix. The start wrapper calls the supplied executable's `up --config`. PATH/socket text omitted only from the video. The video shows selected original lines, not invented terminal output. |
+| Initial doctor 18 ok / 1 warning / 0 blocking; running doctor 18 ok / 0 failed / 1 not checked | `recording.json`, doctor and doctor-running records. Peer not running is a non-blocking warning initially; the running router owns its control port, so that test is not checked. |
+| Masked host labels, IPv4 placeholders and interface | Deterministic substitutions in `tools/prepare_live.py`. Authorized placeholders are 10.0.0.x, host-a / host-b, wifi0. They convey topology, not real addresses. Displayed source-socket names and sample counts come from the capture. |
+| 3 DDS processes per host; 8 topics; 1,500 samples/s configured | `evidence/j-live/release-stage/workload.py` and `stage-manifest.json`. Control: 2 x 200 Hz, 64 bytes, 30 ms deadline; state: 2 x 50 Hz, 256 bytes, 50 ms deadline; logs: 4 x 250 Hz, 128 bytes, undeclared deadline. RELIABLE, KEEP_LAST 50. Sum = 400 + 100 + 1,000 = 1,500 samples/s. Commands use the original harness `ph_load` binary and argument format. |
+| 0.1.1 / rel011k; Jazzy, Cyclone DDS, Wi-Fi; recording date | `stage-manifest.json`, original release `manifest.json`, captured doctor output, workload environment and command timestamps in `recording.json`. Binary SHA-256 is listed below and in `assets/live-run.json`. |
+| 50.2–54.6 ms cut-to-closure interval | Host-a `a/fault-events.jsonl` cut before/after monotonic timestamps and `a/recording-samples.jsonl` → `details.product.run.peers[0].failover.last_close.at_ns`. Closure minus completed cut = 50.242748 ms; closure minus started cut = 54.563477 ms. Rounded outward context shown as 50.2–54.6 ms; these are timestamp-derived observations, not an all-network bound. No cross-host clock subtraction. |
+| 12.91 s cut; live fault chart; first sampled recovered state | The same host-a event file and all status samples. Completed restore minus completed cut = 12.909417753 s. First observed routed sample after restore = 14.07002888 s relative to cut. Sampling target is 0.3 s; actual sample start/end times are retained in `assets/live-fault.csv`. Probing and native both use native DDS. No interpolation is used to infer closure time. |
+| Router UDP ports 7440 / 7441 blocked, native path available | Read harness `pair_cell.py` fault mechanism and `tools/live_j.py` staged fault helper. The nft input rule drops router transport on both hosts sequentially; interface settings and Wi-Fi qdiscs are not changed. The second host can detect failure before its own rule installs; it is not treated as an independent latency trial. |
+| 109,228 published; 109,225 unique received; difference 3 | Sum `writers[].published` from `a/stats/control.json`, `state.json`, `logs.json`; count distinct seq per topic in all eight `b/rx/*.csv`. Headers excluded. Totals and per-topic counts are in `assets/live-run.json`. Sequential stop means this difference cannot be assigned to the fault. It is not a controlled loss measurement. |
+| Hero deadline-miss/fix animation; architecture; feature labels | `docs/RULES.md` Order/Bundle/Local failure/Path failure/Discovery and `docs/ARCHITECTURE.md`. Visual timing, packet positions and line lengths are conceptual. Architecture follows capture → scheduling/bundling → peer reconstruction → reinjection, with a native bypass when capture closes. |
+| Cleanup and lease release | `baseline.json`, `cleanup-final.json`, `cleanup-summary.json` in the working evidence directory. No task process, BPF program or staging files remain; wired fq_codel verified. Preexisting system BPF IDs match exactly. The lease release command returned exit 0 and `released`. |
+
+Public derivatives: `assets/tour.mp4`, `assets/failover.mp4`, their JPEG posters, `assets/terminal-transcript.txt`, `assets/terminal-capture.json`, `assets/live-run.json`, `assets/live-fault.csv`, `assets/live-fault.svg`, and `assets/media-manifest.json`. The transcript preserves all successful-session commands and outputs, including the second host. Shell setup paths are retained; original network identifiers are not.
+
+The failed setup attempts were retained in working evidence: PATH initially lacked administrative tools, a staged shell script initially had CRLF line endings, and the first runtime-directory choice failed ownership checks. These were corrected before the recorded successful routing/fault session. They are not silently presented as successful attempts.
+
+### Capture input identities
+
+| Input, relative to working evidence | SHA-256 |
+| --- | --- |
+| `recording.json` | `9255d395b3157ee9c5cdce73e3c3f856cb3c196147af15676207baebc6237c27` |
+| `a/fault-events.jsonl` | `7523831501a94f8fc8517e8f986ce4d20112724be4554e80d656f761d87d5c36` |
+| `a/recording-samples.jsonl` | `abe910c15f90b30027c14990a6c568ce1facea4c43997ba430d85ce9ec9fe41d` |
+| `b/recording-samples.jsonl` | `ec8b4974a630b6ae86562e6826c61fa1698c09f3503408003109ac02441c86a9` |
+| `stage-manifest.json` | `e8f34b7caa474d8674c920d4606df35da87c4a2f3538ed15991a4b3233301093` |
+| `cleanup-final.json` | `e6caf8a263d6df13a0b671a69f4d9ee03db7bb592e1594155f6e71a1ed5b46f8` |
+| `rel011k/rp-router` | `82b3eb6e1a635a80f409b47e08c3f6165f669ac10b6bf30608fda2f944f063f0` |
+
+## Current-build native versus router comparison
+
+The results section now uses the newly requested native/router matrix, not the earlier development-run labels. Every displayed condition has one native DDS cell and one router cell using the supplied 0.1.1 / rel011k executable. These sequential observations are preliminary, with no repeated-trial confidence interval. Native ran before router within each condition. The separate recorded fault/recovery section is preserved and is not part of this comparison matrix.
+
+### Cell names and paths
+
+All paths below are relative to the WSL home directory. The root is `~/ph_runs/page/`. A cell also contains `metadata.json`, `config.json`, `plan.json`, `stats/*.json`, `rx/*.csv`, and `samples.jsonl`. The last three are harness-created links to the collected publisher/subscriber evidence. The working folder's `evidence/comparison/source-identities.json` records exact local paths and hashes without publishing machine identifiers here.
+
+| Visible condition | Arm | Summary path | SHA-256 |
+| --- | --- | --- | --- |
+| Wi-Fi, Fast DDS, load 0.5 | native | `~/ph_runs/page/page3-wifi-fast-load05-native/summary.json` | `57a6a0608382585860370fe0315d1f07ae31931582b5ee3c0b6ba82d1a36fd77` |
+| Wi-Fi, Fast DDS, load 0.5 | router | `~/ph_runs/page/page3-wifi-fast-load05-router/summary.json` | `776e058b3ee96e3009835139197e8921a1f3ad2ef47312655f1f209512feae80` |
+| Wi-Fi, Fast DDS, load 1.0 | native | `~/ph_runs/page/page3-wifi-fast-load10-native/summary.json` | `d607f6907862f2ffd7feb8391c096ed84f2729f88c731a730eaea1c2c43e7301` |
+| Wi-Fi, Fast DDS, load 1.0 | router | `~/ph_runs/page/page3-wifi-fast-load10-router/summary.json` | `a10f97bf0e19badbbefa6253e0b9f8916c46b0fa5e79d3590060b56bbe5cf8a5` |
+| Wi-Fi, Cyclone DDS, load 0.5 | native | `~/ph_runs/page/page3-wifi-cyclone-load05-native/summary.json` | `3ad9bcba70d725fd35616bb597d9a834eb6d35a5174cb387d39a139b2d4e5deb` |
+| Wi-Fi, Cyclone DDS, load 0.5 | router | `~/ph_runs/page/page3-wifi-cyclone-load05-router/summary.json` | `64597d666e1fed99b01429ed2616dd6d9fd5a79011794feedda974606f53921e` |
+| Wi-Fi, Cyclone DDS, load 1.0 | native | `~/ph_runs/page/page3-wifi-cyclone-load10-native/summary.json` | `05a055c0b2364249e32cc92045b5bdcc266f7ec34e5bdf6a6e27f83e86e25195` |
+| Wi-Fi, Cyclone DDS, load 1.0 | router | `~/ph_runs/page/page3-wifi-cyclone-load10-router/summary.json` | `dcdb2fc606837e25c4fecd67e118b567fe7ee9406d33bade852c81b371fd49fc` |
+| Wired packet limit, Cyclone DDS, load 1.0 | native | `~/ph_runs/page/page3-packet-cyclone-load10-native/summary.json` | `fb879a99dd20586d8ebe21ec0d67d64e36a4d4b8bd81b6c4211e627f178775a1` |
+| Wired packet limit, Cyclone DDS, load 1.0 | router | `~/ph_runs/page/page3-packet-cyclone-load10-router/summary.json` | `b814cd97c2bb608a62ef3bbaa2fe6fabc8c019c7411815772e9a8c8274fcda48` |
+
+### Commands and fixed settings
+
+The original staging and cell harness files were read and used without modification. The executable was selected with `PH_BIN` pointing at the supplied `rel011k` directory. The foreground driver ran each cell from the original harness directory, with bytecode writes disabled. Only the requested experiment options were used:
+
+```text
+python -B pair_cell.py <cell> --series page --pair J --arm <native|router> --rmw <fast|cyclone> --reliability reliable --settle 15 --measure 60 --workload mixed --load <0.5|1.0> --c0 20001.1
+python -B pair_cell.py <cell> --series page --pair Je --arm <native|router> --rmw cyclone --reliability reliable --settle 15 --measure 60 --workload mixed --load 1.0 --c0 20001.1 --link packet
+```
+
+The authorized lease was renewed between cells. The experiment does not change Wi-Fi qdisc, band, channel or power saving. The packet condition applies the harness's wired egress policer on both endpoints: 20,000 packets/s with a 100-packet burst allowance. This is packet policing on direct Ethernet, not a Wi-Fi simulation or a byte-rate limit.
+
+### Claim and number mapping
+
+| Displayed item | Read source and calculation |
+| --- | --- |
+| Five conditions, ten completed cells; one native/router pair each | The ten `metadata.json` files above and `evidence/comparison/runs.jsonl`. All final host states are stopped without errors/failure. The run-label-free condition titles are derived from pair, RMW, link and load, not invented groups. |
+| Build 0.1.1 / rel011k, same source commit | Supplied binary and `rel011k/manifest.json`; staged kit SHA-256 verification. See input hashes below. Native cells run the same DDS workload with the router absent. |
+| 15 s settling, 60 s measurement; RELIABLE and KEEP_LAST 50 | Each `summary.json` → `config`, and each host's collected `config.json`. |
+| 12 publisher processes, 60 topics | Each raw `plan.json`: 3 control + 3 state + 2 perception + 4 log processes; topics = 6 + 12 + 2 + 40. These are the comparison workload, separate from the smaller terminal-tour workload. |
+| Load 0.5 / 1.0, reference 20,001.1 samples/s | Requested `--load` / `--c0`, per-cell config and plan. Offered total = sum(topics × rate × burst) across the plan. This reference is not a fresh estimate of Wi-Fi capacity. The mixed plan preserves control/state/perception and changes the log burst. |
+| Planned-time delivered % | Per-class `delivered_ratio × 100` in the corresponding summary, with scheduled and delivered counts retained in `assets/comparison.csv`. Unique received sample IDs whose planned times fall in the measurement window count, including arrivals collected after the window. |
+| Planned-time deadline miss % | Per-class `miss_share × 100`. Age is receiver time, corrected by the measured clock offset, minus planned publication time. Missing scheduled samples count as late. It is not the DDS QoS callback counter or latency measured from the actual send call. |
+| Deadlines 30 / 50 / 100 ms; no deadline for logs | Raw plan and per-class `deadline_ms`. The page prints “No declared deadline” / “Not declared” for logs; no zero miss percentage is invented. |
+| Display precision | Two decimal places with trailing zeros removed. Nonzero values rounding to zero display `<0.01 %`; non-perfect delivery rounding to 100 displays `>99.99 %`. Unrounded values and counts remain downloadable. |
+| Condition-specific interpretation | Native and router class rows in `assets/comparison.json`, including any worsening. Where a cause cannot be isolated from one pair, the text says so rather than assigning the difference to a specific mechanism. |
+| Bundling chart | Router summary `counters.router.x.batching.accepted_records` / `batching.accepted_batches`, with interval and part-envelope count in `assets/bundling.csv`. Labels are the same five conditions. This is not a byte-size histogram or a directly measured packet-savings percentage. |
+| Wired packet limit, 20,000 packets/s and burst 100 | Read `pair_cell.py` → `LINKS.packet`, plus each wired cell's `metadata.json` → `link`. Final removal is in `link_after` and the final cleanup evidence. |
+| Clock correction and timestamp warnings | `metadata.json` → `clock_before` / `clock_after`; `summary.json` → `config.clock_offset_ns` is their mean. Raw tar extraction warnings concern testbed versus WSL file timestamps; the measurements use the two testbed hosts' measured relative offset, not the WSL wall clock. |
+| Existing fault chart labels | The archived values are unchanged. Labels now name DDS and reliability, with separate markers for distinct observations; no internal round name is shown. These archived observations are not pooled with the new current-build matrix. |
+
+### Raw-data verification
+
+`tools/validate_comparison.py` independently counts the receiver CSVs using each writer's planned schedule. It checks scheduled samples, unique received samples and deadline miss counts against all four classes in each summary. Missing samples are included through scheduled minus on-time counts. The working evidence retains per-file hashes and per-cell verification JSON. Files are read only; original summaries and CSVs are not edited.
+
+| Cell | Raw CSV check |
+| --- | --- |
+| `page3-wifi-fast-load05-native` | All four class counts and miss ratios match |
+| `page3-wifi-fast-load05-router` | All four class counts and miss ratios match |
+| `page3-wifi-fast-load10-native` | All four class counts and miss ratios match |
+| `page3-wifi-fast-load10-router` | All four class counts and miss ratios match |
+| `page3-wifi-cyclone-load05-native` | All four class counts and miss ratios match |
+| `page3-wifi-cyclone-load05-router` | All four class counts and miss ratios match |
+| `page3-wifi-cyclone-load10-native` | All four class counts and miss ratios match |
+| `page3-wifi-cyclone-load10-router` | All four class counts and miss ratios match |
+| `page3-packet-cyclone-load10-native` | All four class counts and miss ratios match |
+| `page3-packet-cyclone-load10-router` | All four class counts and miss ratios match |
+
+### Harness and binary identities
+
+| Read input | SHA-256 |
+| --- | --- |
+| `pair_cell.py` | `44b72c5799e5bf776cb6b5637f1239c9c6e88148488c14e5563fd1c073e0a1da` |
+| `wsl_cell.py` | `5869832318f913c518c263118fe9ec1bf60231dac92a2c85dddcbe5a52bc1224` |
+| `ph_analyze.py` | `9bcb9240c4758bb3e4de3f8237b44b4bb5672c3c3e0e524a9249402f41e5c674` |
+| `stage_pair.sh` | `1b50abcb56559455ed667cca6fa16c40129600f4fc06e783ec7a0878e23d3628` |
+| `pair_host.py` | `384474e128e64c36e605120c9f047221ed763747fa005deed7eed05df25fdc42` |
+| `manifest.json` | `7f84fdb1f6743ec2d8d364fcfba23a9301d5c44a84e77e5e6cffb213d6f4cba1` |
+| `rp-router` | `82b3eb6e1a635a80f409b47e08c3f6165f669ac10b6bf30608fda2f944f063f0` |
+| `wb_router.sh` | `f5c1e0b89d8b48592ec012c7114b1f8f76967e94574d3521cf895404ad6a2707` |
+
+Derivatives: `assets/comparison.json`, `assets/comparison.csv`, updated `assets/dart.csv`, `assets/measurements.json` and `assets/bundling.csv`; ten condition-specific SVG charts with mobile variants, plus the updated bundling SVG and its mobile variant. `delivery.svg` and `deadline.svg` are compatibility copies of the Wi-Fi / Fast DDS / load 1.0 charts. The numeric source remains the original per-cell summary and CSVs.
+
+Reproduction after completed cells: `tools/prepare_comparison.py`, `tools/plot_comparison.py`, `tools/build_page.py`, `tools/enrich_page.py`, `tools/update_comparison_page.py`, and `tools/update_comparison_notes.py`. The terminal media from the previous pass are unchanged. Per-condition wording is retained in `evidence/comparison/interpretation.json`.
+
+Cleanup: the final checks found no task router/workload process, BPF program, wired shaping rule or task staging file. Wired root qdiscs are fq_codel; preexisting unrelated experiment files are preserved. The J lease was released. Exact checks and command exit codes are in the working `evidence/comparison/cleanup-summary.json`.
+
+## Product design and measured scatter revision
+
+The design rationale was written before implementation in DESIGN.md. The product design is new; the native/router cells and captured CLI recordings are unchanged. No new testbed run was performed.
+
+| New displayed item | Read source / derivation |
+| --- | --- |
+| Main sample-age scatter | The original `Local_Source/figs/make_figs.py` functions `fig_deadline` and `fig_classes` were read and copied to the working evidence folder. Categorical jitter, logarithmic age, deadline segments, late colouring and a separate missing band are retained; the panels now compare measured native and router arms. Original expected mixtures and unmeasured baselines are omitted. `tools/plot_deadline_web.py` is the adapted implementation. |
+| Each observed dot | The same ten `~/ph_runs/page/<cell>/rx/*.csv` sources listed above, corrected by the summary clock offset and filtered by each writer's planned measurement window. Exact CSV hashes match the earlier independent validation. `tools/extract_scatter.py` derives `assets/sample-ages.json`. |
+| 600 plotted ranks per class | Presentation sampling in `tools/extract_scatter.py`: ranks `(k + 0.5) / 600` in the full sorted scheduled population; missing samples are appended as infinite age and serialised as null. Horizontal jitter changes x only, not age. This is a deterministic display subset, not 600 independent trials or synthetic ages. Rare events may not appear as a dot; full-population metrics remain in the table. |
+| p99 diamonds and age table | `assets/comparison.csv` / each original summary's `age_p99_ms`. Full-population p50 and p99 were recomputed from the raw CSVs with the original nearest-rank definition and missing-as-infinity rule. All 40 class rows match. Working check: `evidence/redesign/age-validation.json`. |
+| Missing band and infinity marker | Missing sample counts are scheduled minus unique received sample IDs. The labelled band is categorical, not a large measured time. Infinity in the table means the requested population quantile is missing; no finite age is clipped or capped. The largest observed finite age in these cells is below the plot's missing band. |
+| 74.05 ms to 1,605.84 ms log p99; approximately 1.61 s | `page3-wifi-fast-load05-native/summary.json` and `page3-wifi-fast-load05-router/summary.json`, `classes.logs.age_p99_ms` = 74.053678 and 1605.844119. The no-deadline ordering rule is RULES.md rule 2. The comparison is one observed pair, not an isolated causal estimate. |
+| 30/50/100 ms class deadline segments | Original per-cell plan and summary `deadline_ms` for control/state/perception. Logs declare none. These measured-workload deadlines replace the original expected figure's control threshold. |
+| Decimal display rounding | Decimal half-up to two places after stabilising binary floating-point representation; exact values remain in CSV/JSON. Values smaller than 0.005% or delivery rounding to 100% keep explicit inequality labels. |
+| Eleven architecture components | Apps/capture: rules 1 and 2; selector: rule 2; bundler/receiver/readers: rule 3; outer sockets/link: rule 4; local lease: rule 6; path/native fallback: rule 7; Wi-Fi discovery: rule 8. Status fields are read from RULES.md's invariant/evidence table and USER_GUIDE.md's Status/Status counters sections. |
+| Two journeys, six steps each | Editorial decomposition of those rules in `assets/product.js`, not a timing claim or live status. Local-process failure is distinguished from the recorded router-transport cut. Crash recovery of in-flight data depends on DDS reliability and retained history. |
+| Bare terminal films and posters | `tour-terminal.mp4` / `failover-terminal.mp4` crop only the command/output region of the unchanged original `tour.mp4` / `failover.mp4`. The spatial crop is 1328 x 474 at offset 56,268 of the 1440 x 900 originals. No command, stdout line, duration or ordering is changed. Derivation commands and original hashes: working `evidence/redesign/media-derivation.json`. Posters use original timestamps 34 s and 14 s respectively. |
+| Type, spacing and colour | Editorial UI choices recorded in DESIGN.md; system fonts are referenced, not redistributed. No CDN, external font or external script is loaded. |
+
+### Read-only figure source identities
+
+| Original figure source | SHA-256 |
+| --- | --- |
+| `make_figs.py` | `26e98eeb227ffc0be6799388bb9a83d1e9feae825c1c9f4ca376be6a6607d787` |
+| `make_rewrite_figs.py` | `dd58e70aa2788b1587bea5bb90c4c6d916856165cdf9fe05cabf6ee9f3751235` |
+| `data/expected.json` | `c492772ffc72db240c4154c64f7e56ad2e7c861e71e511ac8936bee23e234403` |
+| `fig_deadline.png` | `dd6b920ae05de115566ac19749275c2e2994c9dd37adeb975dc903700aee428b` |
+| `fig_classes.png` | `c73a5d57363c3e02ae844e344378d3840308faf6063e2a1fc807fdf649f59927` |
+
+Original plotting sources and raw experiment data remain unmodified. Chart PDF, colour PNG and grayscale inspection artifacts are retained in the working `verification/redesign-figures/` folder; the page uses SVG. Browser iterations and critiques are in `verification/redesign/REVIEW.md`.
+
+## One-machine demo
+
+The supplied example and capture were read without modification. This is separate evidence from the two-host matrix and archived fault cells above. No new measurement was executed for this page addition. Exact private input paths and full archive-member hashes are recorded in the working `evidence/one-machine/validation.json`; the public page uses path-neutral references below.
+
+| Displayed item | Read source / derivation |
+| --- | --- |
+| Dependency, dry-run and execution commands | Supplied example tree, `examples/demo/README.md`, first two shell blocks. Extracted verbatim into the working `commands.json` and checked against all three page clipboard outputs. |
+| Two namespaces, veth, 20 Mbit/s, native then router | Example README and `demo.py`; capture archive `final-demo/config.json`: ROS mode, rate `20mbit`. The demo's link shaping is inside its fresh namespaces. |
+| Linux 6.8+, Ubuntu 24.04, ROS 2 Jazzy, Cyclone DDS, installed release layout | Example README requirements, tested setup and quick start; original capture transcript and configuration. The recorded local executable and BPF object are represented as `$ROUTER_BIN` and `$BPF_OBJECT`, not as publicly verified downloads. |
+| 3 s settling, 15 s measuring, 3 s draining | `final-demo/config.json` and each arm's `measurement.json`. Source defaults agree. |
+| Control 30 ms deadline, perception 100 ms deadline, logs no deadline; reliability | `demo.py` PLAN tuples: control reliable; perception and logs best effort. The table's deadline markers describe the workload, not router guarantees. |
+| All delivery / deadline miss / p50 / p99 numbers | `final-demo/native/summary.json` and `final-demo/router/summary.json`. Independently recomputed from all seven receiver CSVs per arm: `control{0,1,2}-rx.csv`, `perception{0,1}-rx.csv`, `logs{0,1}-rx.csv`, using each arm's `measurement.json` and the source PLAN. All six class/arm rows match. Public exact values: `assets/one-machine-results.csv` and `.json`. |
+| Display rounding | Percentages and milliseconds round to two decimal places; whole percentages omit trailing zeroes. Exact precision is retained in the downloaded results. The requested values agree with the source summaries after rounding. |
+| Sample-age metric | `demo.py` analysis: age = receive time minus planned publication time; deduplicate by process/topic/sequence with earliest valid receive time; filter the planned window and drain cutoff. Nearest-rank p50/p99 are over delivered samples only. This differs from the two-host full-population metric above. |
+| Delivered and deadline percentages | Delivered = unique received / planned. Miss = (planned minus samples delivered within the declared deadline) / planned, including missing samples. Logs have no deadline, so the table uses a dash, not zero. Control planned 22,500; perception 600; logs 120,000 per arm. |
+| Fewer, fresher logs | The supplied log rows: delivery 28.56% to 16.77%, p50 5,213.82 to 107.88 ms, p99 10,709.55 to 142.00 ms. Example README explains deadline-first service and replacing old waiting best-effort samples; these are the offered workload's trade-offs, not a lossless-delivery claim. |
+| Router kill and restart on unshaped veth | Example README failure-phase description; capture transcript, `final-demo/failure/events.json` and `restart-budget.json`; capture README explicitly records removal of shaping for this phase. The sending supervisor and agent process group are killed; peer and apps continue. Recovery under saturated shaping is not established. |
+| Animated terminal and transcript | Supplied `demo.svg`, `demo.typescript` and `demo.timing`. Mask private home/repository/output/binary paths with `$HOME`, `$REPO`, `$OUTPUT`, `$ROUTER_BIN`, `$BPF_OBJECT` before serialization. Retain 22 frames and original animation timeline (26.009 s condensed loop). CSS selectors/keyframes are namespaced; semantic metadata and playback controls are added. The source archive is not redistributed because it contains private paths. |
+| Source link | `TODO: repository URL` until a public source destination is confirmed; no private repository or release URL is linked. |
+
+### Input identities
+
+| Read source | SHA-256 |
+| --- | --- |
+| `example/README.md` | `1d4943a3e1a20736ebfc71b4b94c2ff696f99fe79ab1e6c3f031280505536773` |
+| `example/demo.py` | `28a37d52a48228bfd7b511b4f168ae804ab03af94cd81b5a899988c64c08cca6` |
+| `supplied-capture/README.md` | `7ef9a6891cb169092de9ed222c641b1b61f0ce5261a99790ec8f809022e84a65` |
+| `supplied-capture/table.txt` | `710f6e3b7d64c4a014617e321af1e8337e7cf6a479c79bd8b9622586c46844e6` |
+| `supplied-capture/config.json` | `25828ca6c3f57c4c6c88c1cc7e3562a45651b3fb8af52652aee24d71d7ee0c7b` |
+| `supplied-capture/artifact-checks.json` | `14468e0584d4eef1b8416a5ba4543ef96f2c24b69231c5e0fe1185320758eace` |
+| `supplied-capture/demo.timing` | `a8241bc5502afbde6d7d316cec7ff4fdb51af3865483b5803edb136b09cc6a70` |
+| `supplied-capture/demo.svg` | `7ba8cf5216edd568b6913d0588aa199a591bdf8ad1d9cbd0462de55046a276fa` |
+| `supplied-capture/demo.typescript` | `911012ffd82f447706185c1b8fb16dea9b2585e7e0246427e37d788b0286a80f` |
+| `supplied-capture/demo-data.tar.gz` | `1967b41fbd181790d33aa83d4bc73d446e16e026cbd49489ebacf49f5ce93a47` |
+| `final-demo/config.json` | `25828ca6c3f57c4c6c88c1cc7e3562a45651b3fb8af52652aee24d71d7ee0c7b` |
+| `final-demo/native/summary.json` | `7d8908a851603e64f4e4857ef90bde6dcb21ccd665c13ee99c9af2b49155c813` |
+| `final-demo/native/measurement.json` | `30a17ca9370c1fa6c2de93e48c46165f704c80f80bb9d32e98843feaf60b3c0e` |
+| `final-demo/router/summary.json` | `6ac35cb37d0c7d965effd56262d277db9737bd2c855e0d0eae7c684766a8b644` |
+| `final-demo/router/measurement.json` | `eea1abed723516eff9bd573b46813550560e72603a20ea920ac21fa4cc0e52b0` |
+| `final-demo/failure/events.json` | `5f669dded1c7ecd5fe41a2d7fd6ef8e462ccfad39c67c05beb8c4a47981b22d2` |
+| `final-demo/failure/restart-budget.json` | `68863e0855f74d9559a8520450138e15432058cbc14dbd42938da864aa9e2f32` |
+
+All raw receiver CSV hashes, unique-receive counts, six equality checks and masking details are retained in the working validation report. Public derived values are traceable to those original summaries, not manually entered chart values.
+
+
+## Final page QA revision
+
+Private IPv4 placeholders in the terminal capture, transcript, films and posters are now consistently masked as `10.0.0.x`. The source recording stays read-only. The four distributed films were regenerated from the same captured commands and stdout with that substitution. Chapter wording is descriptive. Playback durations, line order and all measured counters are preserved. The terminal crops remain 1328 × 474 at offset 56,268. This revision supersedes earlier statements that the distributed movie bytes were unchanged. Historical source hashes above still identify the original inputs.
+
+The current comparison values and 600-rank plot samples were independently recomputed from all ten raw receiver cohorts. All 40 class rows agree with the shipped CSV and JSON. No performance value was edited.
+
+| Current media file | SHA-256 |
+| --- | --- |
+| `assets/tour.mp4` | `1544d08721dd3ba4178723111e4a4be0307f8f23140fbe20383da4449dddb4da` |
+| `assets/tour-terminal.mp4` | `e4e4145c521c8c4eed83fc83041445235a3898ad3a6e03e4f809f0f084110cd2` |
+| `assets/failover.mp4` | `25521f2c5ce9d8b10afcc5105ce81488348bb703030688bc27d4654d01597b1d` |
+| `assets/failover-terminal.mp4` | `56ffbacf91109c6ead94cf16899fed88bb87728104d9d208cd43418939f2faf8` |
+| `assets/tour-poster.jpg` | `32f4af6a04c260381f90958ac9903df1d42f357b3d09e7802d83e7b2c1452699` |
+| `assets/product-poster.jpg` | `df1e50539cf555cd5d20575281dcefea43ecd77dd5f17d9321e0baeaa1fd4bfb` |
+| `assets/failover-poster.jpg` | `4f381dcd0157717510b84d9d7ebf160681acd79e34e1cb5a72b9e4291219e395` |
+| `assets/failure-product-poster.jpg` | `58f63f1fadf937df800ec186b6896e33681d06a7c7bfc64ab96da003f5f3f987` |
+
